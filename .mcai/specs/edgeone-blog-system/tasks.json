@@ -1,0 +1,360 @@
+{
+  "project": "EdgeOne博客系统",
+  "version": "1.0.0",
+  "created": "2026-01-14",
+  "updated": "2026-01-14",
+  "tasks": [
+    {
+      "id": "project-setup",
+      "title": "项目初始化和环境配置",
+      "priority": "high",
+      "estimatedHours": 8,
+      "dependencies": [],
+      "subtasks": [
+        {
+          "id": "setup-frontend",
+          "title": "创建Vue.js前端项目结构",
+          "description": "使用Vite创建Vue 3项目，配置TypeScript、Tailwind CSS",
+          "estimatedHours": 2,
+          "files": ["frontend/package.json", "frontend/vite.config.ts", "frontend/tailwind.config.js"]
+        },
+        {
+          "id": "setup-backend",
+          "title": "创建Node.js后端项目结构",
+          "description": "初始化Express.js项目，配置TypeScript和基础中间件",
+          "estimatedHours": 2,
+          "files": ["backend/package.json", "backend/tsconfig.json", "backend/src/app.ts"]
+        },
+        {
+          "id": "setup-database",
+          "title": "配置Turso数据库和Prisma",
+          "description": "设置Turso数据库连接，配置Prisma ORM，创建初始数据库模式",
+          "estimatedHours": 2,
+          "files": ["backend/prisma/schema.prisma", "backend/src/lib/database.ts"]
+        },
+        {
+          "id": "setup-dev-tools",
+          "title": "配置开发工具和代码规范",
+          "description": "设置ESLint、Prettier、Git hooks，配置开发环境",
+          "estimatedHours": 2,
+          "files": [".eslintrc.js", ".prettierrc", "package.json", "husky.config.js"]
+        }
+      ]
+    },
+    {
+      "id": "auth-system",
+      "title": "用户认证系统开发",
+      "priority": "high",
+      "estimatedHours": 12,
+      "dependencies": ["project-setup"],
+      "subtasks": [
+        {
+          "id": "auth-backend",
+          "title": "实现后端认证API",
+          "description": "创建登录、登出、令牌刷新等认证接口",
+          "estimatedHours": 4,
+          "files": ["backend/src/routes/auth.ts", "backend/src/middleware/auth.ts", "backend/src/utils/jwt.ts"]
+        },
+        {
+          "id": "auth-frontend",
+          "title": "实现前端登录页面",
+          "description": "创建登录表单、状态管理、路由守卫",
+          "estimatedHours": 4,
+          "files": ["frontend/src/views/Login.vue", "frontend/src/stores/auth.ts", "frontend/src/router/index.ts"]
+        },
+        {
+          "id": "auth-security",
+          "title": "实现安全防护机制",
+          "description": "添加密码加密、登录限制、CSRF保护等安全措施",
+          "estimatedHours": 4,
+          "files": ["backend/src/utils/security.ts", "backend/src/middleware/rate-limit.ts"]
+        }
+      ]
+    },
+    {
+      "id": "article-management",
+      "title": "文章管理系统开发",
+      "priority": "high",
+      "estimatedHours": 20,
+      "dependencies": ["auth-system"],
+      "subtasks": [
+        {
+          "id": "article-backend-api",
+          "title": "实现文章管理后端API",
+          "description": "创建文章CRUD接口，包括分类和标签管理",
+          "estimatedHours": 6,
+          "files": ["backend/src/routes/articles.ts", "backend/src/routes/categories.ts", "backend/src/routes/tags.ts"]
+        },
+        {
+          "id": "mixed-editor",
+          "title": "开发混合编辑器组件",
+          "description": "实现支持Markdown和富文本的编辑器",
+          "estimatedHours": 8,
+          "files": ["frontend/src/components/MixedEditor.vue", "frontend/src/utils/markdown.ts", "frontend/src/utils/html-editor.ts"]
+        },
+        {
+          "id": "article-management-ui",
+          "title": "创建文章管理界面",
+          "description": "实现文章列表、编辑、分类管理等界面",
+          "estimatedHours": 6,
+          "files": ["frontend/src/views/Admin/Articles.vue", "frontend/src/views/Admin/Categories.vue", "frontend/src/components/ArticleForm.vue"]
+        }
+      ]
+    },
+    {
+      "id": "frontend-ui",
+      "title": "前端用户界面开发",
+      "priority": "medium",
+      "estimatedHours": 16,
+      "dependencies": ["project-setup"],
+      "subtasks": [
+        {
+          "id": "homepage",
+          "title": "创建博客首页",
+          "description": "实现响应式首页布局，展示最新文章和分类",
+          "estimatedHours": 4,
+          "files": ["frontend/src/views/Home.vue", "frontend/src/components/ArticleList.vue", "frontend/src/components/CategoryNav.vue"]
+        },
+        {
+          "id": "article-detail",
+          "title": "创建文章详情页",
+          "description": "实现文章内容展示、导航、分享功能",
+          "estimatedHours": 4,
+          "files": ["frontend/src/views/ArticleDetail.vue", "frontend/src/components/ArticleContent.vue", "frontend/src/components/SocialShare.vue"]
+        },
+        {
+          "id": "search-page",
+          "title": "实现搜索和筛选功能",
+          "description": "创建搜索页面，实现按分类标签筛选",
+          "estimatedHours": 4,
+          "files": ["frontend/src/views/Search.vue", "frontend/src/components/SearchFilter.vue", "frontend/src/components/SearchResults.vue"]
+        },
+        {
+          "id": "responsive-design",
+          "title": "优化响应式设计",
+          "description": "确保移动端和桌面端适配完善",
+          "estimatedHours": 4,
+          "files": ["frontend/src/styles/responsive.css", "frontend/src/components/Layout/Header.vue", "frontend/src/components/Layout/Footer.vue"]
+        }
+      ]
+    },
+    {
+      "id": "comment-system",
+      "title": "评论系统集成",
+      "priority": "medium",
+      "estimatedHours": 6,
+      "dependencies": ["frontend-ui"],
+      "subtasks": [
+        {
+          "id": "twikoo-integration",
+          "title": "集成Twikoo评论系统",
+          "description": "配置Twikoo环境，集成到文章详情页",
+          "estimatedHours": 3,
+          "files": ["frontend/src/components/Comments.vue", "frontend/src/utils/twikoo.ts"]
+        },
+        {
+          "id": "comment-ui",
+          "title": "优化评论显示和交互",
+          "description": "美化评论组件，优化用户体验",
+          "estimatedHours": 3,
+          "files": ["frontend/src/components/Comments.vue", "frontend/src/styles/comments.css"]
+        }
+      ]
+    },
+    {
+      "id": "performance-optimization",
+      "title": "性能优化",
+      "priority": "medium",
+      "estimatedHours": 10,
+      "dependencies": ["article-management", "frontend-ui"],
+      "subtasks": [
+        {
+          "id": "frontend-optimization",
+          "title": "前端性能优化",
+          "description": "实现代码分割、懒加载、图片优化",
+          "estimatedHours": 4,
+          "files": ["frontend/vite.config.ts", "frontend/src/router/index.ts", "frontend/src/utils/lazy-load.ts"]
+        },
+        {
+          "id": "backend-optimization",
+          "title": "后端性能优化",
+          "description": "数据库查询优化、缓存策略、响应压缩",
+          "estimatedHours": 4,
+          "files": ["backend/src/middleware/cache.ts", "backend/src/utils/query-optimizer.ts"]
+        },
+        {
+          "id": "cdn-optimization",
+          "title": "CDN和静态资源优化",
+          "description": "配置EdgeOne CDN，优化静态资源分发",
+          "estimatedHours": 2,
+          "files": ["edgeone.yml", "frontend/vite.config.ts"]
+        }
+      ]
+    },
+    {
+      "id": "security-hardening",
+      "title": "安全加固",
+      "priority": "high",
+      "estimatedHours": 8,
+      "dependencies": ["auth-system"],
+      "subtasks": [
+        {
+          "id": "input-validation",
+          "title": "输入验证和数据清理",
+          "description": "实现严格的输入验证，防止XSS和SQL注入",
+          "estimatedHours": 3,
+          "files": ["backend/src/middleware/validation.ts", "backend/src/utils/sanitize.ts"]
+        },
+        {
+          "id": "security-headers",
+          "title": "安全头配置",
+          "description": "配置HTTPS、安全头、CSP策略",
+          "estimatedHours": 2,
+          "files": ["backend/src/middleware/security.ts", "backend/src/app.ts"]
+        },
+        {
+          "id": "rate-limiting",
+          "title": "访问频率限制",
+          "description": "实现API访问频率限制和DDoS防护",
+          "estimatedHours": 3,
+          "files": ["backend/src/middleware/rate-limit.ts", "backend/src/utils/redis-client.ts"]
+        }
+      ]
+    },
+    {
+      "id": "error-handling",
+      "title": "错误处理和日志系统",
+      "priority": "medium",
+      "estimatedHours": 6,
+      "dependencies": ["project-setup"],
+      "subtasks": [
+        {
+          "id": "global-error-handler",
+          "title": "全局错误处理",
+          "description": "实现前后端全局错误处理机制",
+          "estimatedHours": 3,
+          "files": ["backend/src/middleware/error-handler.ts", "frontend/src/utils/error-handler.ts"]
+        },
+        {
+          "id": "logging-system",
+          "title": "日志记录系统",
+          "description": "实现结构化日志记录和错误追踪",
+          "estimatedHours": 3,
+          "files": ["backend/src/utils/logger.ts", "frontend/src/utils/logger.ts"]
+        }
+      ]
+    },
+    {
+      "id": "testing",
+      "title": "测试开发和验证",
+      "priority": "medium",
+      "estimatedHours": 12,
+      "dependencies": ["article-management", "frontend-ui"],
+      "subtasks": [
+        {
+          "id": "unit-tests",
+          "title": "单元测试编写",
+          "description": "为核心组件和API编写单元测试",
+          "estimatedHours": 4,
+          "files": ["frontend/tests/**/*.test.ts", "backend/tests/**/*.test.ts"]
+        },
+        {
+          "id": "integration-tests",
+          "title": "集成测试编写",
+          "description": "编写API集成测试和数据库测试",
+          "estimatedHours": 4,
+          "files": ["backend/tests/integration/**/*.test.ts"]
+        },
+        {
+          "id": "e2e-tests",
+          "title": "端到端测试编写",
+          "description": "使用Cypress编写关键用户流程测试",
+          "estimatedHours": 4,
+          "files": ["cypress/**/*.cy.ts"]
+        }
+      ]
+    },
+    {
+      "id": "deployment",
+      "title": "部署配置和发布",
+      "priority": "high",
+      "estimatedHours": 8,
+      "dependencies": ["performance-optimization", "security-hardening", "testing"],
+      "subtasks": [
+        {
+          "id": "edgeone-config",
+          "title": "EdgeOne部署配置",
+          "description": "配置EdgeOne部署文件和环境变量",
+          "estimatedHours": 3,
+          "files": ["edgeone.yml", ".env.example", "deploy.sh"]
+        },
+        {
+          "id": "ci-cd-setup",
+          "title": "CI/CD流水线配置",
+          "description": "设置自动化构建、测试、部署流程",
+          "estimatedHours": 3,
+          "files": [".github/workflows/deploy.yml", "Dockerfile"]
+        },
+        {
+          "id": "monitoring-setup",
+          "title": "监控和告警配置",
+          "description": "配置应用监控、错误追踪、性能监控",
+          "estimatedHours": 2,
+          "files": ["monitoring/config.yml", "backend/src/middleware/monitoring.ts"]
+        }
+      ]
+    },
+    {
+      "id": "documentation",
+      "title": "文档编写",
+      "priority": "low",
+      "estimatedHours": 6,
+      "dependencies": ["deployment"],
+      "subtasks": [
+        {
+          "id": "api-docs",
+          "title": "API文档编写",
+          "description": "编写详细的API接口文档",
+          "estimatedHours": 2,
+          "files": ["docs/api/README.md"]
+        },
+        {
+          "id": "deployment-guide",
+          "title": "部署指南编写",
+          "description": "编写详细的部署和运维指南",
+          "estimatedHours": 2,
+          "files": ["docs/deployment/README.md"]
+        },
+        {
+          "id": "user-manual",
+          "title": "用户使用手册",
+          "description": "编写博客系统使用说明文档",
+          "estimatedHours": 2,
+          "files": ["docs/user-guide/README.md"]
+        }
+      ]
+    }
+  ],
+  "statistics": {
+    "totalTasks": 12,
+    "totalEstimatedHours": 112,
+    "criticalPath": ["project-setup", "auth-system", "article-management", "security-hardening", "deployment"],
+    "milestones": [
+      {
+        "name": "MVP版本",
+        "deadline": "2026-02-15",
+        "tasks": ["project-setup", "auth-system", "article-management", "frontend-ui"]
+      },
+      {
+        "name": "生产就绪",
+        "deadline": "2026-03-01",
+        "tasks": ["performance-optimization", "security-hardening", "error-handling", "testing", "deployment"]
+      },
+      {
+        "name": "完整交付",
+        "deadline": "2026-03-15",
+        "tasks": ["documentation"]
+      }
+    ]
+  }
+}

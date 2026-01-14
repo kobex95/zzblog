@@ -1,0 +1,316 @@
+version: '2'
+name: edgeone-blog-functions
+
+# 全局配置
+global:
+  region: ${EDGEONE_REGION:-ap-shanghai}
+  runtime: nodejs18
+  timeout: 30
+  memory: 512
+  concurrency: 10
+
+# 环境变量
+env:
+  NODE_ENV: production
+  DATABASE_URL: ${DATABASE_URL}
+  TURSO_AUTH_TOKEN: ${TURSO_AUTH_TOKEN}
+  JWT_SECRET: ${JWT_SECRET}
+  JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+  CORS_ORIGINS: ${CORS_ORIGINS:-*}
+  TWIKOO_ENV_ID: ${TWIKOO_ENV_ID}
+  TWIKOO_REGION: ${TWIKOO_REGION:-ap-shanghai}
+
+# 函数定义
+functions:
+  # 健康检查函数
+  health:
+    handler: functions/health.handler
+    description: '健康检查接口'
+    route:
+      path: /health
+      method: GET
+    cache:
+      enabled: false
+
+  # 认证相关函数
+  auth-login:
+    handler: functions/auth.login
+    description: '用户登录'
+    route:
+      path: /api/auth/login
+      method: POST
+    cache:
+      enabled: false
+
+  auth-refresh:
+    handler: functions/auth.refreshToken
+    description: '刷新令牌'
+    route:
+      path: /api/auth/refresh
+      method: POST
+    cache:
+      enabled: false
+
+  auth-me:
+    handler: functions/auth.me
+    description: '获取当前用户信息'
+    route:
+      path: /api/auth/me
+      method: GET
+    cache:
+      enabled: false
+
+  auth-logout:
+    handler: functions/auth.logout
+    description: '用户登出'
+    route:
+      path: /api/auth/logout
+      method: POST
+    cache:
+      enabled: false
+
+  # 文章相关函数
+  articles-list:
+    handler: functions/articles.list
+    description: '获取文章列表'
+    route:
+      path: /api/articles
+      method: GET
+    cache:
+      enabled: true
+      ttl: 300
+
+  articles-get:
+    handler: functions/articles.get
+    description: '获取文章详情'
+    route:
+      path: /api/articles/{id}
+      method: GET
+    cache:
+      enabled: true
+      ttl: 600
+
+  articles-create:
+    handler: functions/articles.create
+    description: '创建文章'
+    route:
+      path: /api/articles
+      method: POST
+    cache:
+      enabled: false
+
+  articles-update:
+    handler: functions/articles.update
+    description: '更新文章'
+    route:
+      path: /api/articles/{id}
+      method: PUT
+    cache:
+      enabled: false
+
+  articles-delete:
+    handler: functions/articles.delete
+    description: '删除文章'
+    route:
+      path: /api/articles/{id}
+      method: DELETE
+    cache:
+      enabled: false
+
+  articles-publish:
+    handler: functions/articles.publish
+    description: '发布文章'
+    route:
+      path: /api/articles/{id}/publish
+      method: PATCH
+    cache:
+      enabled: false
+
+  articles-unpublish:
+    handler: functions/articles.unpublish
+    description: '取消发布文章'
+    route:
+      path: /api/articles/{id}/unpublish
+      method: PATCH
+    cache:
+      enabled: false
+
+  # 分类相关函数
+  categories-list:
+    handler: functions/categories.list
+    description: '获取分类列表'
+    route:
+      path: /api/categories
+      method: GET
+    cache:
+      enabled: true
+      ttl: 1800
+
+  categories-get:
+    handler: functions/categories.get
+    description: '获取分类详情'
+    route:
+      path: /api/categories/{id}
+      method: GET
+    cache:
+      enabled: true
+      ttl: 600
+
+  categories-create:
+    handler: functions/categories.create
+    description: '创建分类'
+    route:
+      path: /api/categories
+      method: POST
+    cache:
+      enabled: false
+
+  categories-update:
+    handler: functions/categories.update
+    description: '更新分类'
+    route:
+      path: /api/categories/{id}
+      method: PUT
+    cache:
+      enabled: false
+
+  categories-delete:
+    handler: functions/categories.delete
+    description: '删除分类'
+    route:
+      path: /api/categories/{id}
+      method: DELETE
+    cache:
+      enabled: false
+
+  # 标签相关函数
+  tags-list:
+    handler: functions/tags.list
+    description: '获取标签列表'
+    route:
+      path: /api/tags
+      method: GET
+    cache:
+      enabled: true
+      ttl: 1800
+
+  tags-get:
+    handler: functions/tags.get
+    description: '获取标签详情'
+    route:
+      path: /api/tags/{id}
+      method: GET
+    cache:
+      enabled: true
+      ttl: 600
+
+  tags-create:
+    handler: functions/tags.create
+    description: '创建标签'
+    route:
+      path: /api/tags
+      method: POST
+    cache:
+      enabled: false
+
+  tags-update:
+    handler: functions/tags.update
+    description: '更新标签'
+    route:
+      path: /api/tags/{id}
+      method: PUT
+    cache:
+      enabled: false
+
+  tags-delete:
+    handler: functions/tags.delete
+    description: '删除标签'
+    route:
+      path: /api/tags/{id}
+      method: DELETE
+    cache:
+      enabled: false
+
+  # 搜索相关函数
+  search-query:
+    handler: functions/search.search
+    description: '搜索文章'
+    route:
+      path: /api/search
+      method: GET
+    cache:
+      enabled: true
+      ttl: 300
+
+  search-suggestions:
+    handler: functions/search.suggestions
+    description: '搜索建议'
+    route:
+      path: /api/search/suggestions
+      method: GET
+    cache:
+      enabled: true
+      ttl: 600
+
+  search-popular:
+    handler: functions/search.popular
+    description: '热门搜索'
+    route:
+      path: /api/search/popular
+      method: GET
+    cache:
+      enabled: true
+      ttl: 1800
+
+# 触发器配置
+triggers:
+  # 定时任务：每天清理过期令牌
+  cleanup-tokens:
+    schedule: '0 2 * * *'  # 每天凌晨2点
+    function: health
+    enabled: true
+
+# 监控和日志
+monitoring:
+  enabled: true
+  log_level: info
+  metrics:
+    - request_count
+    - response_time
+    - error_rate
+  alerts:
+    - name: high_error_rate
+      condition: error_rate > 5%
+      duration: 5m
+      action: notify
+    - name: slow_response
+      condition: response_time > 5000ms
+      duration: 2m
+      action: notify
+
+# 自定义域名
+custom_domain:
+  enabled: true
+  domain: ${CUSTOM_DOMAIN}
+  certificate_arn: ${CERTIFICATE_ARN}
+
+# 访问控制
+access_control:
+  rate_limiting:
+    enabled: true
+    requests_per_minute: 100
+    burst_size: 200
+  cors:
+    enabled: true
+    allowed_origins: ${CORS_ORIGINS:-*}
+    allowed_methods:
+      - GET
+      - POST
+      - PUT
+      - DELETE
+      - PATCH
+      - OPTIONS
+    allowed_headers:
+      - Content-Type
+      - Authorization
+      - X-Requested-With

@@ -1,0 +1,68 @@
+version: '2'
+name: edgeone-blog-system
+
+services:
+  frontend:
+    source: ./frontend
+    build:
+      - npm install
+      - npm run build
+    routes:
+      - pattern: /*
+        handler: static
+        cache:
+          ttl: 86400
+    environment:
+      - VITE_API_BASE_URL=${API_BASE_URL}
+    hooks:
+      pre_build:
+        - echo "开始构建前端应用..."
+      post_build:
+        - echo "前端应用构建完成"
+
+  backend:
+    source: ./backend
+    build:
+      - npm install
+      - npm run build
+      - npm run db:generate
+    routes:
+      - pattern: /api/*
+        handler: function
+        timeout: 30
+      - pattern: /health
+        handler: function
+        timeout: 10
+    environment:
+      - NODE_ENV=production
+      - DATABASE_URL=${DATABASE_URL}
+      - JWT_SECRET=${JWT_SECRET}
+      - CORS_ORIGINS=${CORS_ORIGINS}
+      - TWIKOO_ENV_ID=${TWIKOO_ENV_ID}
+      - TWIKOO_REGION=${TWIKOO_REGION}
+    hooks:
+      pre_build:
+        - echo "开始构建后端应用..."
+        - npm install -g prisma
+      post_build:
+        - echo "后端应用构建完成"
+      pre_deploy:
+        - echo "开始部署到EdgeOne..."
+        - npm run db:migrate || echo "数据库迁移可能已完成"
+      post_deploy:
+        - echo "应用部署完成"
+
+  static:
+    source: ./uploads
+    routes:
+      - pattern: /uploads/*
+        handler: static
+        cache:
+          ttl: 604800
+
+# 全局配置
+global:
+  region: ap-shanghai
+  memory: 512MB
+  timeout: 30
+  concurrent: 10

@@ -1,0 +1,36 @@
+{
+  "name": "edgeone-blog-functions",
+  "version": "1.0.0",
+  "description": "EdgeOne博客系统函数部署",
+  "main": "index.js",
+  "scripts": {
+    "dev": "edgeone dev",
+    "build": "edgeone build",
+    "deploy": "edgeone deploy",
+    "deploy:prod": "edgeone deploy --env production",
+    "deploy:staging": "edgeone deploy --env staging",
+    "logs": "edgeone logs",
+    "test": "jest",
+    "lint": "eslint functions/**/*.js",
+    "format": "prettier --write functions/**/*.js"
+  },
+  "dependencies": {
+    "@edgeone/js-sdk": "^1.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "bcryptjs": "^2.4.3",
+    "validator": "^13.11.0",
+    "cors": "^2.8.5",
+    "helmet": "^7.1.0",
+    "compression": "^1.7.4",
+    "@prisma/client": "^5.7.1",
+    "turso": "^0.1.0"
+  },
+  "devDependencies": {
+    "eslint": "^8.56.0",
+    "prettier": "^3.1.1",
+    "jest": "^29.7.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

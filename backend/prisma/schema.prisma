@@ -1,0 +1,152 @@
+// Prisma数据库模式定义
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+  // Turso特定的SQLite扩展
+  // relationMode = "prisma"
+}
+
+// 用户表
+model User {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  email     String   @unique
+  password  String
+  role      Role     @default(ADMIN)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // 关联关系
+  articles  Article[]
+
+  @@map("users")
+}
+
+// 文章表
+model Article {
+  id          String      @id @default(cuid())
+  title       String
+  content     String      @db.Text
+  contentType ContentType @default(MARKDOWN)
+  excerpt     String?     @db.Text
+  status      ArticleStatus @default(DRAFT)
+  slug        String?     @unique
+  viewCount   Int         @default(0)
+  publishedAt DateTime?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  // 外键关联
+  authorId   String
+  author     User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  categoryId String?
+
+  // 多对多关联
+  tags ArticleTag[]
+
+  // 关联的category
+  category Category? @relation(fields: [categoryId], references: [id])
+
+  @@map("articles")
+}
+
+// 分类表
+model Category {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String?   @db.Text
+  parentId    String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // 自关联（父子分类）
+  parent   Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id])
+  children Category[] @relation("CategoryHierarchy")
+
+  // 关联的文章
+  articles Article[]
+
+  @@map("categories")
+}
+
+// 标签表
+model Tag {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  color     String?  @default("#3B82F6")
+  createdAt DateTime @default(now())
+
+  // 多对多关联
+  articles ArticleTag[]
+
+  @@map("tags")
+}
+
+// 文章标签关联表
+model ArticleTag {
+  articleId String
+  tagId     String
+
+  article Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  tag     Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([articleId, tagId])
+  @@map("article_tags")
+}
+
+// 文章查看记录（用于统计）
+model ArticleView {
+  id        String   @id @default(cuid())
+  articleId String
+  ipAddress String
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  article Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@map("article_views")
+}
+
+// 系统配置表
+model SystemConfig {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String
+  type  ConfigType @default(STRING)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("system_configs")
+}
+
+// 枚举类型
+enum Role {
+  ADMIN
+  EDITOR
+  AUTHOR
+}
+
+enum ContentType {
+  MARKDOWN
+  HTML
+}
+
+enum ArticleStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum ConfigType {
+  STRING
+  NUMBER
+  BOOLEAN
+  JSON
+}
